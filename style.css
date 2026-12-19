@@ -124,3 +124,18 @@ footer p { margin: 0 0 8px; }
   .phone:nth-child(3) { right: -6px; }
   .grid, .plans { grid-template-columns: 1fr; }
 }
+
+/* Legal pages (privacy, terms, delete account): one readable column. */
+.doc { max-width: 44rem; padding: 24px 0 40px; }
+.doc h1 { font: 500 clamp(2.2rem, 5vw, 3rem)/1.1 var(--serif); margin: 0 0 8px; }
+.doc h2 { font: 600 1.6rem/1.2 var(--serif); margin: 40px 0 10px; }
+.doc h3 { font: 600 1.25rem/1.25 var(--serif); margin: 28px 0 8px; }
+.doc p, .doc li { color: var(--ink); }
+.doc ul, .doc ol { padding-left: 1.3rem; }
+.doc li { margin: 6px 0; }
+.doc .muted { color: var(--ink-2); font: 400 .8rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.doc hr { margin: 56px 0; border: 0; border-top: 1px solid var(--outline); }
+.doc table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+.doc th, .doc td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--outline); vertical-align: top; }
+.doc code { font: .9em var(--mono); }
+.langs a { white-space: nowrap; }

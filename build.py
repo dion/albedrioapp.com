@@ -4,14 +4,19 @@
   python3 build.py
 
 Spanish is the root (/), English is /en/ and Brazilian Portuguese is /pt/. The text follows the store listing
-(astrology-tarot-app/store-listing.md): keep to what the app really does. The privacy policy, terms and the
-delete-account page still live at dion.github.io/astrotarot/.
+(astrology-tarot-app/store-listing.md): keep to what the app really does.
+
+The privacy policy, terms and delete-account page (Spanish and English on one page each) are written in legal/ as
+body fragments, with the title in the first-line comment; this wraps them in the site's header and footer at
+/privacy.html, /terms.html and /delete-account.html. They were copied from dion.github.io/astrotarot/ on
+2026-12-19, because Google's branding check doesn't accept github.io addresses.
 """
+import re
 from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-LEGAL = "https://dion.github.io/astrotarot"
+LEGAL = ""
 EMAIL = "support@dionyang.com"
 LANGS = [("es", "/", "Español"), ("en", "/en/", "English"), ("pt", "/pt/", "Português")]
 
@@ -231,6 +236,58 @@ def page(lang: str, path: str) -> str:
 </html>
 """
 
+
+def legal_page(name: str) -> str:
+    src = (ROOT / "legal" / f"{name}.html").read_text(encoding="utf-8")
+    title = re.match(r"<!-- title: (.*?) -->", src).group(1)
+    body = src.split("\n", 1)[1]
+    return f"""<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="theme-color" content="#F7F4ED" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A0D14" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://albedrioapp.com/{name}.html">
+<link rel="icon" type="image/png" href="/img/logo-light.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="brand" href="/">
+      <picture>
+        <source srcset="/img/logo-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="/img/logo-light.png" width="44" height="44" alt="">
+      </picture>
+      <span>Small Omens · Albedrío</span>
+    </a>
+    <nav class="langs" aria-label="Legal">
+      <a href="/privacy.html"{' aria-current="page"' if name == "privacy" else ""}>Privacidad / Privacy</a>
+      <a href="/terms.html"{' aria-current="page"' if name == "terms" else ""}>Términos / Terms</a>
+    </nav>
+  </header>
+  <main class="doc">
+{body}
+  </main>
+  <footer>
+    <div class="links">
+      <a href="/">Albedrío</a> <a href="/en/">Small Omens</a> <a href="/pt/">Bom Presságio</a>
+      <a href="/delete-account.html">Eliminar cuenta / Delete account</a>
+      <a href="mailto:{EMAIL}">{EMAIL}</a>
+    </div>
+  </footer>
+</div>
+</body>
+</html>
+"""
+
+
+for name in ("privacy", "terms", "delete-account"):
+    (ROOT / f"{name}.html").write_text(legal_page(name), encoding="utf-8")
+    print("wrote", f"{name}.html")
 
 for code, href, _ in LANGS:
     out = ROOT / href.strip("/") / "index.html"
