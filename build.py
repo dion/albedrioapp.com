@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Writes the three language pages of albedrioapp.com from one template.
+"""Writes the three language pages of smallomens.com from one template.
 
   python3 build.py
 
-Spanish is the root (/), English is /en/ and Brazilian Portuguese is /pt/. The text follows the store listing
+English is the root (/), Spanish is /es/ and Brazilian Portuguese is /pt/; /en/ only redirects to /.
+albedrioapp.com redirects here (a Cloudflare redirect rule), with its root going to /es/. The text follows the store listing
 (astrology-tarot-app/store-listing.md): keep to what the app really does.
 
 The privacy policy, terms and delete-account page (Spanish and English on one page each) are written in legal/ as
@@ -16,9 +17,10 @@ from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).parent
+SITE = "https://smallomens.com"
 LEGAL = ""
 EMAIL = "support@dionyang.com"
-LANGS = [("es", "/", "Español"), ("en", "/en/", "English"), ("pt", "/pt/", "Português")]
+LANGS = [("en", "/", "English"), ("es", "/es/", "Español"), ("pt", "/pt/", "Português")]
 
 PAGES = {
     "es": dict(
@@ -144,7 +146,7 @@ def page(lang: str, path: str) -> str:
     p = PAGES[lang]
     e = escape
     alternates = "\n".join(
-        f'<link rel="alternate" hreflang="{code}" href="https://albedrioapp.com{href}">' for code, href, _ in LANGS
+        f'<link rel="alternate" hreflang="{code}" href="{SITE}{href}">' for code, href, _ in LANGS
     )
     switch = "".join(
         f'<a href="{href}" hreflang="{code}" lang="{code}"' + (' aria-current="page"' if code == lang else "") + f">{label}</a>"
@@ -169,13 +171,13 @@ def page(lang: str, path: str) -> str:
 <meta name="description" content="{e(p["description"])}">
 <meta name="theme-color" content="#F7F4ED" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A0D14" media="(prefers-color-scheme: dark)">
-<link rel="canonical" href="https://albedrioapp.com{path}">
+<link rel="canonical" href="{SITE}{path}">
 {alternates}
 <link rel="icon" type="image/png" href="/img/logo-light.png">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <meta property="og:title" content="{e(p["title"])}">
 <meta property="og:description" content="{e(p["description"])}">
-<meta property="og:image" content="https://albedrioapp.com/img/{lang}-1-chart.jpg">
+<meta property="og:image" content="{SITE}/img/{lang}-1-chart.jpg">
 <link rel="preload" href="/fonts/cormorant_garamond_medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 </head>
@@ -249,7 +251,7 @@ def legal_page(name: str) -> str:
 <title>{title}</title>
 <meta name="theme-color" content="#F7F4ED" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A0D14" media="(prefers-color-scheme: dark)">
-<link rel="canonical" href="https://albedrioapp.com/{name}.html">
+<link rel="canonical" href="{SITE}/{name}.html">
 <link rel="icon" type="image/png" href="/img/logo-light.png">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="stylesheet" href="/style.css">
@@ -274,7 +276,7 @@ def legal_page(name: str) -> str:
   </main>
   <footer>
     <div class="links">
-      <a href="/">Albedrío</a> <a href="/en/">Small Omens</a> <a href="/pt/">Bom Presságio</a>
+      <a href="/">Small Omens</a> <a href="/es/">Albedrío</a> <a href="/pt/">Bom Presságio</a>
       <a href="/delete-account.html">Eliminar cuenta / Delete account</a>
       <a href="mailto:{EMAIL}">{EMAIL}</a>
     </div>
@@ -294,3 +296,21 @@ for code, href, _ in LANGS:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page(code, href), encoding="utf-8")
     print("wrote", out.relative_to(ROOT))
+
+# The English page used to be /en/ (Spanish was the root while the site was albedrioapp.com): keep old links working.
+(ROOT / "en").mkdir(exist_ok=True)
+(ROOT / "en" / "index.html").write_text(
+    f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Small Omens</title>
+<link rel="canonical" href="{SITE}/">
+<meta http-equiv="refresh" content="0; url=/">
+</head>
+<body><p><a href="/">Small Omens</a></p></body>
+</html>
+""",
+    encoding="utf-8",
+)
+print("wrote en/index.html (redirect to /)")
